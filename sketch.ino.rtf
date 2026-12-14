@@ -1,0 +1,240 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2639
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fnil\fcharset0 Menlo-Regular;\f1\fnil\fcharset0 Menlo-Bold;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;\red0\green0\blue255;\red255\green255\blue254;
+\red144\green1\blue18;\red95\green105\blue110;\red19\green118\blue70;\red225\green92\blue84;\red17\green134\blue138;
+\red76\green92\blue5;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;\cssrgb\c0\c0\c100000;\cssrgb\c100000\c100000\c99608;
+\cssrgb\c63922\c8235\c8235;\cssrgb\c44706\c48627\c50588;\cssrgb\c3529\c52549\c34510;\cssrgb\c91373\c45098\c40000;\cssrgb\c0\c59216\c61176;
+\cssrgb\c36863\c42745\c1176;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\deftab720
+\pard\pardeftab720\partightenfactor0
+
+\f0\fs24 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 #include\cf0 \strokec2  \cf3 \strokec3 <\cf5 \strokec5 Servo.h\cf3 \strokec3 >\cf0 \cb1 \strokec2 \
+\cf3 \cb4 \strokec3 #include\cf0 \strokec2  \cf3 \strokec3 <\cf5 \strokec5 LiquidCrystal.h\cf3 \strokec3 >\cf0 \cb1 \strokec2 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // LCD: RS, EN, D4, D5, D6, D7\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf0 \cb4 LiquidCrystal lcd(\cf7 \strokec7 13\cf0 \strokec2 , \cf7 \strokec7 8\cf0 \strokec2 , \cf7 \strokec7 7\cf0 \strokec2 , \cf7 \strokec7 6\cf0 \strokec2 , \cf7 \strokec7 5\cf0 \strokec2 , \cf7 \strokec7 4\cf0 \strokec2 );\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Ultrasonic sensor\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 const\cf0 \strokec2  \cf3 \strokec3 int\cf0 \strokec2  trigPin = \cf7 \strokec7 11\cf0 \strokec2 ;\cb1 \
+\cf3 \cb4 \strokec3 const\cf0 \strokec2  \cf3 \strokec3 int\cf0 \strokec2  echoPin = \cf7 \strokec7 3\cf0 \strokec2 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Relay\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 const\cf0 \strokec2  \cf3 \strokec3 int\cf0 \strokec2  relayPin = \cf7 \strokec7 12\cf0 \strokec2 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Servo motors\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf0 \cb4 Servo servo1;\cb1 \
+\cb4 Servo servo2;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 const\cf0 \strokec2  \cf3 \strokec3 int\cf0 \strokec2  servoPin1 = \cf7 \strokec7 9\cf0 \strokec2 ;\cb1 \
+\cf3 \cb4 \strokec3 const\cf0 \strokec2  \cf3 \strokec3 int\cf0 \strokec2  servoPin2 = \cf7 \strokec7 10\cf0 \strokec2 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Tank dimensions\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 const\cf0 \strokec2  \cf3 \strokec3 float\cf0 \strokec2  tankHeight = \cf7 \strokec7 30.0\cf0 \strokec2 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Water level threshold\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 const\cf0 \strokec2  \cf3 \strokec3 float\cf0 \strokec2  threshold = \cf7 \strokec7 50.0\cf0 \strokec2 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Active LOW relay\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 const\cf0 \strokec2  \cf3 \strokec3 bool\cf0 \strokec2  relayActiveLow = \cf3 \strokec3 true\cf0 \strokec2 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Pump status\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 bool\cf0 \strokec2  pumpState = \cf3 \strokec3 false\cf0 \strokec2 ;\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Set pump ON or OFF\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 void\cf0 \strokec2  controlPump(\cf3 \strokec3 bool\cf0 \strokec2  state) \{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf0 \cb4   pumpState = state;\cb1 \
+\
+\cb4   \cf3 \strokec3 if\cf0 \strokec2  (relayActiveLow) \{\cb1 \
+\cb4     \cf8 \strokec8 digitalWrite\cf0 \strokec2 (relayPin, state ? \cf9 \strokec9 LOW\cf0 \strokec2  : \cf9 \strokec9 HIGH\cf0 \strokec2 );\cb1 \
+\cb4   \} \cf3 \strokec3 else\cf0 \strokec2  \{\cb1 \
+\cb4     \cf8 \strokec8 digitalWrite\cf0 \strokec2 (relayPin, state ? \cf9 \strokec9 HIGH\cf0 \strokec2  : \cf9 \strokec9 LOW\cf0 \strokec2 );\cb1 \
+\cb4   \}\cb1 \
+\cb4 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf6 \cb4 \strokec6 // Measure distance using HC-SR04\cf0 \cb1 \strokec2 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 float\cf0 \strokec2  getDistance() \{\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf0 \cb4   \cf8 \strokec8 digitalWrite\cf0 \strokec2 (trigPin, \cf9 \strokec9 LOW\cf0 \strokec2 );\cb1 \
+\cb4   \cf8 \strokec8 delayMicroseconds\cf0 \strokec2 (\cf7 \strokec7 2\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf8 \strokec8 digitalWrite\cf0 \strokec2 (trigPin, \cf9 \strokec9 HIGH\cf0 \strokec2 );\cb1 \
+\cb4   \cf8 \strokec8 delayMicroseconds\cf0 \strokec2 (\cf7 \strokec7 10\cf0 \strokec2 );\cb1 \
+\cb4   \cf8 \strokec8 digitalWrite\cf0 \strokec2 (trigPin, \cf9 \strokec9 LOW\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf3 \strokec3 long\cf0 \strokec2  duration = \cf8 \strokec8 pulseIn\cf0 \strokec2 (echoPin, \cf9 \strokec9 HIGH\cf0 \strokec2 , \cf7 \strokec7 30000\cf0 \strokec2 );\cb1 \
+\
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "Duration: "\cf0 \strokec2 );\cb1 \
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 println\cf0 \strokec2 (duration);\cb1 \
+\
+\cb4   \cf3 \strokec3 if\cf0 \strokec2  (duration == \cf7 \strokec7 0\cf0 \strokec2 ) \{\cb1 \
+\cb4     \cf3 \strokec3 return\cf0 \strokec2  -\cf7 \strokec7 1\cf0 \strokec2 ;\cb1 \
+\cb4   \}\cb1 \
+\
+\cb4   \cf3 \strokec3 float\cf0 \strokec2  distance = duration * \cf7 \strokec7 0.0343\cf0 \strokec2  / \cf7 \strokec7 2.0\cf0 \strokec2 ;\cb1 \
+\
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "Distance: "\cf0 \strokec2 );\cb1 \
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 println\cf0 \strokec2 (distance);\cb1 \
+\
+\cb4   \cf3 \strokec3 return\cf0 \strokec2  distance;\cb1 \
+\cb4 \}\cb1 \
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 void\cf0 \strokec2  \cf10 \strokec10 setup\cf0 \strokec2 () \{\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf0 \cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 begin\cf0 \strokec2 (\cf7 \strokec7 9600\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf8 \strokec8 pinMode\cf0 \strokec2 (trigPin, \cf9 \strokec9 OUTPUT\cf0 \strokec2 );\cb1 \
+\cb4   \cf8 \strokec8 pinMode\cf0 \strokec2 (echoPin, \cf9 \strokec9 INPUT\cf0 \strokec2 );\cb1 \
+\cb4   \cf8 \strokec8 pinMode\cf0 \strokec2 (relayPin, \cf9 \strokec9 OUTPUT\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf6 \strokec6 // Initially keep pump OFF\cf0 \cb1 \strokec2 \
+\cb4   controlPump(\cf3 \strokec3 false\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf6 \strokec6 // Servo initialization\cf0 \cb1 \strokec2 \
+\cb4   servo1.attach(servoPin1);\cb1 \
+\cb4   servo2.attach(servoPin2);\cb1 \
+\
+\cb4   servo1.\cf8 \strokec8 write\cf0 \strokec2 (\cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\cb4   servo2.\cf8 \strokec8 write\cf0 \strokec2 (\cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf6 \strokec6 // LCD initialization\cf0 \cb1 \strokec2 \
+\cb4   lcd.\cf8 \strokec8 begin\cf0 \strokec2 (\cf7 \strokec7 16\cf0 \strokec2 , \cf7 \strokec7 2\cf0 \strokec2 );\cb1 \
+\
+\cb4   lcd.setCursor(\cf7 \strokec7 0\cf0 \strokec2 , \cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\cb4   lcd.\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "WATER LEVEL"\cf0 \strokec2 );\cb1 \
+\cb4   lcd.setCursor(\cf7 \strokec7 0\cf0 \strokec2 , \cf7 \strokec7 1\cf0 \strokec2 );\cb1 \
+\cb4   lcd.\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "MONITORING SYS"\cf0 \strokec2 );\cb1 \
+\cb4   \cf8 \strokec8 delay\cf0 \strokec2 (\cf7 \strokec7 2000\cf0 \strokec2 );\cb1 \
+\
+\cb4   lcd.clear();\cb1 \
+\cb4 \}\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf3 \cb4 \strokec3 void\cf0 \strokec2  \cf10 \strokec10 loop\cf0 \strokec2 () \{\cb1 \
+\
+\pard\pardeftab720\partightenfactor0
+\cf0 \cb4   \cf3 \strokec3 float\cf0 \strokec2  distance = getDistance();\cb1 \
+\
+\cb4   \cf6 \strokec6 // Sensor error protection\cf0 \cb1 \strokec2 \
+\cb4   \cf3 \strokec3 if\cf0 \strokec2  (distance < \cf7 \strokec7 0\cf0 \strokec2  || distance > tankHeight) \{\cb1 \
+\
+\cb4     controlPump(\cf3 \strokec3 false\cf0 \strokec2 );\cb1 \
+\
+\cb4     servo1.\cf8 \strokec8 write\cf0 \strokec2 (\cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\cb4     servo2.\cf8 \strokec8 write\cf0 \strokec2 (\cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\
+\cb4     lcd.clear();\cb1 \
+\cb4     lcd.setCursor(\cf7 \strokec7 0\cf0 \strokec2 , \cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\cb4     lcd.\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "SENSOR ERROR"\cf0 \strokec2 );\cb1 \
+\
+\cb4     
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 println\cf0 \strokec2 (\cf5 \strokec5 "Sensor Error"\cf0 \strokec2 );\cb1 \
+\
+\cb4     \cf8 \strokec8 delay\cf0 \strokec2 (\cf7 \strokec7 1000\cf0 \strokec2 );\cb1 \
+\cb4     \cf3 \strokec3 return\cf0 \strokec2 ;\cb1 \
+\cb4   \}\cb1 \
+\
+\cb4   \cf6 \strokec6 // Calculate water level\cf0 \cb1 \strokec2 \
+\cb4   \cf3 \strokec3 float\cf0 \strokec2  waterLevel = tankHeight - distance;\cb1 \
+\
+\cb4   \cf3 \strokec3 float\cf0 \strokec2  percentage =\cb1 \
+\cb4       (waterLevel / tankHeight) * \cf7 \strokec7 100.0\cf0 \strokec2 ;\cb1 \
+\
+\cb4   percentage = \cf8 \strokec8 constrain\cf0 \strokec2 (percentage, \cf7 \strokec7 0\cf0 \strokec2 , \cf7 \strokec7 100\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf6 \strokec6 // Automatic control\cf0 \cb1 \strokec2 \
+\cb4   \cf3 \strokec3 if\cf0 \strokec2  (percentage < threshold) \{\cb1 \
+\
+\cb4     \cf6 \strokec6 // Water level below 50%\cf0 \cb1 \strokec2 \
+\cb4     controlPump(\cf3 \strokec3 true\cf0 \strokec2 );\cb1 \
+\
+\cb4     servo1.\cf8 \strokec8 write\cf0 \strokec2 (\cf7 \strokec7 90\cf0 \strokec2 );\cb1 \
+\cb4     servo2.\cf8 \strokec8 write\cf0 \strokec2 (\cf7 \strokec7 90\cf0 \strokec2 );\cb1 \
+\
+\cb4   \} \cf3 \strokec3 else\cf0 \strokec2  \{\cb1 \
+\
+\cb4     \cf6 \strokec6 // Water level 50% or above\cf0 \cb1 \strokec2 \
+\cb4     controlPump(\cf3 \strokec3 false\cf0 \strokec2 );\cb1 \
+\
+\cb4     servo1.\cf8 \strokec8 write\cf0 \strokec2 (\cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\cb4     servo2.\cf8 \strokec8 write\cf0 \strokec2 (\cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\cb4   \}\cb1 \
+\
+\cb4   \cf6 \strokec6 // LCD display\cf0 \cb1 \strokec2 \
+\cb4   lcd.clear();\cb1 \
+\
+\cb4   lcd.setCursor(\cf7 \strokec7 0\cf0 \strokec2 , \cf7 \strokec7 0\cf0 \strokec2 );\cb1 \
+\cb4   lcd.\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "Water: "\cf0 \strokec2 );\cb1 \
+\cb4   lcd.\cf8 \strokec8 print\cf0 \strokec2 (percentage, \cf7 \strokec7 1\cf0 \strokec2 );\cb1 \
+\cb4   lcd.\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "%"\cf0 \strokec2 );\cb1 \
+\
+\cb4   lcd.setCursor(\cf7 \strokec7 0\cf0 \strokec2 , \cf7 \strokec7 1\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf3 \strokec3 if\cf0 \strokec2  (pumpState) \{\cb1 \
+\cb4     lcd.\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "PUMP: ON"\cf0 \strokec2 );\cb1 \
+\cb4   \} \cf3 \strokec3 else\cf0 \strokec2  \{\cb1 \
+\cb4     lcd.\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "PUMP: OFF"\cf0 \strokec2 );\cb1 \
+\cb4   \}\cb1 \
+\
+\cb4   \cf6 \strokec6 // Serial monitor\cf0 \cb1 \strokec2 \
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "Distance: "\cf0 \strokec2 );\cb1 \
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 print\cf0 \strokec2 (distance);\cb1 \
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 " cm | Water Level: "\cf0 \strokec2 );\cb1 \
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 print\cf0 \strokec2 (percentage);\cb1 \
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 print\cf0 \strokec2 (\cf5 \strokec5 "% | Pump: "\cf0 \strokec2 );\cb1 \
+\cb4   
+\f1\b \cf8 \strokec8 Serial
+\f0\b0 \cf0 \strokec2 .\cf8 \strokec8 println\cf0 \strokec2 (pumpState ? \cf5 \strokec5 "ON"\cf0 \strokec2  : \cf5 \strokec5 "OFF"\cf0 \strokec2 );\cb1 \
+\
+\cb4   \cf8 \strokec8 delay\cf0 \strokec2 (\cf7 \strokec7 1000\cf0 \strokec2 );\cb1 \
+\cb4 \}\cb1 \
+\
+}
